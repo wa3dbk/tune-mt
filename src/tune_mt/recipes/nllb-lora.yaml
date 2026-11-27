@@ -1,0 +1,16 @@
+# NLLB with LoRA adapters (r16, AdamW lr 2e-4): small checkpoints, base weights frozen.
+#   tune-mt train --config recipe:nllb-lora --model facebook/nllb-200-distilled-1.3B \
+#     --train train.tsv --src-lang acm_Arab --tgt-lang eng_Latn --output-dir runs/nllb-lora
+finetune: lora
+quant: none
+lora_r: 16
+lora_alpha: 32
+optimizer: adamw
+lr: 2.0e-4
+warmup_steps: 500
+batch_size: 16
+grad_accum: 1
+max_length: 128
+steps: 20000
+save_steps: [5000, 10000, 15000, 20000]
+checkpoint_every: 1000

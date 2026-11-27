@@ -1,0 +1,100 @@
+مرحبا، كم سعر هذه التفاحات؟	Hello, how much are these apples?	market	1
+الكيلو بعشرة دنانير.	Ten dinars a kilo.	market	1
+هذا غالٍ قليلاً، هل يمكنك أن تخفض السعر؟	That's a bit expensive, can you lower the price?	market	1
+حسناً، سأعطيك الكيلو بثمانية.	Fine, I'll give you a kilo for eight.	market	1
+أريد كيلوين من فضلك.	I want two kilos, please.	market	1
+هل تريد شيئاً آخر؟	Do you want anything else?	market	1
+نعم، أعطني بعض الطماطم أيضاً.	Yes, give me some tomatoes too.	market	1
+الطماطم طازجة اليوم.	The tomatoes are fresh today.	market	1
+كم المجموع؟	How much is the total?	market	1
+المجموع خمسة وعشرون ديناراً.	The total is twenty-five dinars.	market	1
+صباح الخير يا دكتور.	Good morning, doctor.	doctor	1
+صباح النور، ما الذي يؤلمك؟	Good morning, what is hurting you?	doctor	1
+عندي صداع منذ ثلاثة أيام.	I have had a headache for three days.	doctor	1
+هل عندك حرارة؟	Do you have a fever?	doctor	1
+نعم، قليلاً في الليل.	Yes, a little at night.	doctor	1
+سأكتب لك دواءً للحرارة.	I will prescribe you a medicine for the fever.	doctor	1
+خذ حبة بعد كل وجبة.	Take one pill after each meal.	doctor	1
+هل يجب أن أبقى في البيت؟	Should I stay at home?	doctor	1
+نعم، استرح يومين واشرب الكثير من الماء.	Yes, rest for two days and drink plenty of water.	doctor	1
+شكراً جزيلاً يا دكتور.	Thank you very much, doctor.	doctor	1
+متى تقلع الطائرة إلى بغداد؟	When does the plane to Baghdad take off?	airport	1
+تقلع في الساعة الخامسة مساءً.	It takes off at five in the evening.	airport	1
+أين بوابة الصعود؟	Where is the boarding gate?	airport	1
+البوابة رقم اثني عشر في الطابق الأول.	Gate number twelve on the first floor.	airport	1
+هل يمكنني أخذ هذه الحقيبة معي؟	Can I take this bag with me?	airport	1
+نعم، إذا كان وزنها أقل من سبعة كيلوغرامات.	Yes, if it weighs less than seven kilograms.	airport	1
+أين أستطيع أن أشتري قهوة؟	Where can I buy coffee?	airport	1
+هناك مقهى بجانب البوابة.	There is a café next to the gate.	airport	1
+هل الرحلة متأخرة؟	Is the flight delayed?	airport	1
+لا، الرحلة في موعدها.	No, the flight is on time.	airport	1
+كيف الطقس عندكم اليوم؟	How is the weather where you are today?	weather	1
+الجو حار جداً، الحرارة خمسة وأربعون درجة.	It is very hot, the temperature is forty-five degrees.	weather	1
+عندنا مطر منذ الصباح.	We have had rain since the morning.	weather	1
+هل سيستمر المطر غداً؟	Will the rain continue tomorrow?	weather	1
+يقولون إن الشمس ستظهر بعد الظهر.	They say the sun will come out in the afternoon.	weather	1
+في الصيف لا نخرج إلا في المساء.	In summer we only go out in the evening.	weather	1
+الشتاء عندنا قصير وبارد.	Our winter is short and cold.	weather	1
+أحب الربيع أكثر من كل الفصول.	I like spring more than all the seasons.	weather	1
+هل تسقط الثلوج في مدينتكم؟	Does it snow in your city?	weather	1
+نادراً، مرة كل عشر سنوات تقريباً.	Rarely, about once every ten years.	weather	1
+طاولة لشخصين من فضلك.	A table for two, please.	restaurant	1
+تفضلوا، هذه قائمة الطعام.	Here you are, this is the menu.	restaurant	1
+ماذا تنصحنا أن نأكل؟	What do you recommend we eat?	restaurant	1
+السمك المشوي هو طبق اليوم.	The grilled fish is the dish of the day.	restaurant	1
+سنأخذ سمكاً ورزاً وسلطة.	We will have fish, rice and a salad.	restaurant	1
+وماذا تشربون؟	And what will you drink?	restaurant	1
+عصير برتقال وماء من فضلك.	Orange juice and water, please.	restaurant	1
+كان الطعام لذيذاً جداً.	The food was very delicious.	restaurant	1
+هل يمكننا أن نحصل على الفاتورة؟	Can we have the bill?	restaurant	1
+بالتأكيد، سأحضرها حالاً.	Of course, I will bring it right away.	restaurant	1
+لماذا تأخرت عن المدرسة اليوم؟	Why were you late for school today?	school	1
+فاتني الباص في الصباح.	I missed the bus in the morning.	school	1
+هل أنهيت واجب الرياضيات؟	Did you finish the math homework?	school	1
+أنهيت نصفه فقط.	I only finished half of it.	school	1
+الامتحان سيكون يوم الخميس.	The exam will be on Thursday.	school	1
+هل تريد أن ندرس معاً؟	Do you want us to study together?	school	1
+نعم، تعال إلى بيتي بعد الظهر.	Yes, come to my house in the afternoon.	school	1
+سأحضر كتبي ودفاتري.	I will bring my books and notebooks.	school	1
+المعلم قال إن الامتحان صعب.	The teacher said the exam is hard.	school	1
+لا تقلق، سننجح إن شاء الله.	Don't worry, we will pass, God willing.	school	1
+ألو، أين أنت الآن؟	Hello, where are you now?	call	1
+أنا في السيارة، سأصل بعد عشر دقائق.	I am in the car, I will arrive in ten minutes.	call	1
+الطريق مزدحم كثيراً اليوم.	The road is very crowded today.	call	1
+لا بأس، سننتظرك.	No problem, we will wait for you.	call	1
+هل أحضر شيئاً معي؟	Should I bring something with me?	call	1
+أحضر خبزاً من المخبز إذا استطعت.	Bring bread from the bakery if you can.	call	1
+حسناً، كم رغيفاً تريدون؟	Okay, how many loaves do you want?	call	1
+خمسة أرغفة تكفي.	Five loaves are enough.	call	1
+سأتصل بك عندما أصل.	I will call you when I arrive.	call	1
+مع السلامة.	Goodbye.	call	1
+عندي حجز باسم أحمد علي.	I have a reservation under the name Ahmed Ali.	hotel	1
+نعم، غرفة لثلاث ليالٍ.	Yes, a room for three nights.	hotel	1
+هل الفطور مشمول في السعر؟	Is breakfast included in the price?	hotel	1
+نعم، الفطور من السابعة إلى العاشرة.	Yes, breakfast is from seven to ten.	hotel	1
+هل يوجد إنترنت في الغرفة؟	Is there internet in the room?	hotel	1
+كلمة السر مكتوبة على البطاقة.	The password is written on the card.	hotel	1
+المكيف في غرفتي لا يعمل.	The air conditioner in my room is not working.	hotel	1
+سنرسل الفني خلال ساعة.	We will send the technician within an hour.	hotel	1
+أريد أن أغادر غداً مبكراً.	I want to leave early tomorrow.	hotel	1
+يمكنك أن تترك المفتاح في الاستقبال.	You can leave the key at the reception.	hotel	1
+حدثنا عن خبرتك السابقة.	Tell us about your previous experience.	interview	1
+عملت ثلاث سنوات في شركة اتصالات.	I worked for three years at a telecommunications company.	interview	1
+ما كانت مسؤولياتك هناك؟	What were your responsibilities there?	interview	1
+كنت أدير فريقاً من خمسة مهندسين.	I managed a team of five engineers.	interview	1
+لماذا تريد أن تترك عملك الحالي؟	Why do you want to leave your current job?	interview	1
+أبحث عن فرصة لأتعلم أكثر.	I am looking for an opportunity to learn more.	interview	1
+هل تتكلم الإنجليزية؟	Do you speak English?	interview	1
+نعم، أتكلمها بطلاقة.	Yes, I speak it fluently.	interview	1
+متى يمكنك أن تبدأ؟	When can you start?	interview	1
+أستطيع أن أبدأ في أول الشهر القادم.	I can start at the beginning of next month.	interview	1
+كيف حال أمك؟	How is your mother?	family	1
+الحمد لله، صارت أحسن بكثير.	Thank God, she is much better now.	family	1
+أخي سيتزوج في الصيف.	My brother is getting married in the summer.	family	1
+مبروك! من العروس؟	Congratulations! Who is the bride?	family	1
+بنت جيراننا القدامى.	The daughter of our old neighbours.	family	1
+أين ستكون الحفلة؟	Where will the party be?	family	1
+في قاعة كبيرة في وسط المدينة.	In a big hall in the city centre.	family	1
+كل العائلة ستأتي من الخارج.	The whole family will come from abroad.	family	1
+سأساعدكم في التحضيرات.	I will help you with the preparations.	family	1
+شكراً، أنت دائماً معنا.	Thank you, you are always with us.	family	1

@@ -1,0 +1,19 @@
+# Stage 1: fresh LoRA on general + in-domain data (in-domain up-sampled x4), lr 1e-4.
+# Supply: model, train, src_lang/tgt_lang, output_dir.  Example:
+#   tune-mt train --config recipe:llm-stage1 --model unsloth/gemma-3-27b-it-unsloth-bnb-4bit \
+#     --train general.tsv --train in_domain.tsv*4 --src-lang "Iraqi Arabic" --tgt-lang English --output-dir runs/s1
+finetune: lora
+quant: 4bit
+lora_r: 16
+lora_alpha: 16
+direction: src2tgt
+context_size: 10
+context_dynamic: true
+max_length: 1536
+lr: 1.0e-4
+warmup_steps: 50
+steps: 2500
+batch_size: 2
+grad_accum: 32
+save_steps: [500, 1000, 1500, 2000, 2500]
+checkpoint_every: 100

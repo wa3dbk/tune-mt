@@ -1,0 +1,22 @@
+# A full training config in YAML, with per-file columns and up-sampling (the long form of --train).
+# Run:  tune-mt train --config examples/recipes/stage2_with_files.yaml --output-dir runs/s2
+# Any option can be overridden on the command line, e.g. --steps 500.
+model: unsloth/gemma-3-12b-it-unsloth-bnb-4bit
+init_from: runs/stage1/checkpoint-2000        # a stage-1 LoRA checkpoint (remove for a fresh run)
+src_lang: Arabic                              # set the language pair of your data
+tgt_lang: English
+train:
+  - {path: data/in_domain.tsv, upsample: 2, columns: {src: 0, tgt: 1, group: 2, train_flag: 3}}
+  - {path: data/general_replay.tsv, columns: {src: 0, tgt: 1, group: 2}}
+normalize: default
+context_size: 10
+context_dynamic: true
+max_length: 1536
+lr: 5.0e-5
+warmup_steps: 50
+steps: 750
+batch_size: 2
+grad_accum: 32
+save_steps: [250, 500, 750]
+average_saves: [250, 500]
+checkpoint_every: 50

@@ -1,0 +1,6 @@
+# Memory overlay for a 24 GB GPU and a ~27B 4-bit LLM: combine with another recipe
+#   --config recipe:llm-stage1 --config recipe:24gb-gpu
+quant: 4bit
+batch_size: 2
+grad_accum: 32
+max_length: 1536

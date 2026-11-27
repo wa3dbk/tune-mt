@@ -1,0 +1,14 @@
+# NLLB full fine-tuning (Adafactor, lr 1e-5, batch 16): the classic NLLB recipe.
+#   tune-mt train --config recipe:nllb-full --model facebook/nllb-200-distilled-1.3B \
+#     --train train.tsv --src-lang acm_Arab --tgt-lang eng_Latn --output-dir runs/nllb
+finetune: full
+optimizer: adafactor
+lr: 1.0e-5
+warmup_steps: 1000
+batch_size: 16
+grad_accum: 1
+max_length: 128
+steps: 50000
+save_steps: [10000, 20000, 30000, 40000, 50000]
+checkpoint_every: 2000
+save_trainer_state: last
