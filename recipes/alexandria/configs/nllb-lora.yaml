@@ -1,0 +1,17 @@
+# NLLB-200 with LoRA adapters (base weights frozen): same data and schedule length as nllb-full.yaml.
+finetune: lora
+src_code: arb_Arab
+tgt_code: eng_Latn
+lora_r: 16
+lora_alpha: 32
+optimizer: adamw
+lr: 2.0e-4
+warmup_steps: 500
+batch_size: 16
+grad_accum: 1
+max_length: 128
+steps: 20000
+save_steps: [10000, 15000, 20000]
+average_saves: [15000, 20000]
+checkpoint_every: 1000
+log_every: 100

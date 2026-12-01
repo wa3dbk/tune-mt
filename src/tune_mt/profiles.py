@@ -124,8 +124,23 @@ class ModelInfo:
         return 12 * n * h * h + v * h
 
 
+def _hub_tune_mt_snapshot(model: str) -> str | None:
+    """A Hub repo published from a tune-mt checkpoint (it holds tune_mt.json): download it and return the local
+    snapshot, so that its training settings are used and it loads like a local checkpoint. Otherwise None."""
+    if model.count("/") != 1 or model.startswith((".", "/", "~")):
+        return None
+    try:
+        from huggingface_hub import hf_hub_download, snapshot_download
+        hf_hub_download(model, "tune_mt.json")
+        return snapshot_download(model)
+    except Exception:
+        return None
+
+
 def inspect(model: str, profile: str | None = None) -> ModelInfo:
     model = str(model).rstrip("/") if Path(str(model)).is_dir() else str(model)
+    if not Path(model).is_dir():
+        model = _hub_tune_mt_snapshot(model) or model
     tm = _read_json_from(model, "tune_mt.json") if Path(model).is_dir() else None
     acfg = _read_json_from(model, "adapter_config.json")
     base = acfg["base_model_name_or_path"] if acfg else model

@@ -1,4 +1,7 @@
 """CPU tests: TSV loading, up-sampling, configs, recipes, CLI validation."""
+import json
+from pathlib import Path
+
 import pytest
 
 from tune_mt import data, profiles
@@ -110,3 +113,21 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert main(["train", "--model", nl, "--train", f, "--output-dir", "o", "--print-config"]) == 0
     assert "finetune: full" in capsys.readouterr().out
     assert main(["infer", "--list-languages", "iraq"]) == 0
+
+
+def test_hub_tune_mt_checkpoint(tmp_path, monkeypatch):
+    # a Hub repo holding tune_mt.json is downloaded and used like a local checkpoint; other Hub ids are untouched
+    import huggingface_hub
+    snap = _nllb_dir(tmp_path)
+    (Path(snap) / "tune_mt.json").write_text(json.dumps({"profile": "nllb", "src_code": "arb_Arab"}))
+
+    def fake_file(repo, filename, **kw):
+        if repo != "user/released":
+            raise FileNotFoundError(filename)
+        return str(Path(snap) / filename)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fake_file)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda repo, **kw: str(snap))
+    info = profiles.inspect("user/released")
+    assert info.model == str(snap) and info.tune_mt["src_code"] == "arb_Arab"
+    assert profiles._hub_tune_mt_snapshot("user/base-model") is None
+    assert profiles._hub_tune_mt_snapshot("./runs/x") is None

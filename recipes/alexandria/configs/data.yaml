@@ -1,0 +1,7 @@
+# Alexandria train.tsv columns and the language pair (shared by every model of the recipe).
+header: true
+src_col: dialect
+tgt_col: english
+group_col: conv
+src_lang: Dialectal Arabic
+tgt_lang: English

@@ -1,0 +1,18 @@
+# QLoRA for 12-27B instruction LLMs: about one epoch of Alexandria (66.5K turns) at an effective batch of 64,
+# with up to 3 previous turns of the conversation in the prompt.
+finetune: lora
+quant: 4bit
+lora_r: 16
+lora_alpha: 16
+context_size: 3
+context_dynamic: true
+max_length: 768
+lr: 1.0e-4
+warmup_steps: 50
+steps: 1000
+batch_size: 4
+grad_accum: 16
+save_steps: [250, 500, 750, 1000]
+average_saves: [750, 1000]
+checkpoint_every: 100
+log_every: 10

@@ -1,0 +1,17 @@
+# NLLB-200 full fine-tuning: about 5 epochs at batch 16. NLLB needs a FLORES-200 code for the custom name
+# "Dialectal Arabic": arb_Arab.
+finetune: full
+src_code: arb_Arab
+tgt_code: eng_Latn
+optimizer: adafactor
+lr: 1.0e-5
+warmup_steps: 1000
+batch_size: 16
+grad_accum: 1
+max_length: 128
+steps: 20000
+save_steps: [10000, 15000, 20000]
+average_saves: [15000, 20000]
+checkpoint_every: 1000
+save_trainer_state: last
+log_every: 100

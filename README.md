@@ -7,11 +7,12 @@ Fine-tune and run translation models from one command line tool or Python librar
 - **NLLB-200** with **full fine-tuning** or **LoRA**.
 
 ```
-tune-mt train    fine-tune (resumable from checkpoints)
-tune-mt infer    translate a file: greedy / beam / sampling, context-aware, optional scoring
-tune-mt average  average checkpoints (LoRA adapters or full models)
-tune-mt score    BLEU / chrF / chrF++ / TER, several references, subsets, paired bootstrap
-tune-mt mbr      MBR selection over several systems' outputs or over N samples
+tune-mt train        fine-tune (resumable from checkpoints)
+tune-mt infer        translate a file: greedy / beam / sampling, context-aware, optional scoring
+tune-mt average      average checkpoints (LoRA adapters or full models)
+tune-mt score        BLEU / chrF / chrF++ / TER, several references, subsets, paired bootstrap
+tune-mt mbr          MBR selection over several systems' outputs or over N samples
+tune-mt mbr-select   choose the systems to combine: greedy forward selection on a dev set, with the curve
 ```
 
 The tool is generic: any language pair works. The defaults are **Arabic → English**. Always pass
@@ -115,18 +116,64 @@ print(tm.score({"nllb-lora": hyps}, [open("examples/data/dev.en").read().splitli
   or turn it off with `--normalize none`. See [docs/normalization.md](docs/normalization.md).
 - **Aligned outputs.** There is one output line per input line. Blank input lines give blank output lines.
 
+## Example results
+
+[`recipes/alexandria/`](recipes/alexandria/) reproduces a complete experiment on
+[Alexandria](https://github.com/UBC-NLP/Alexandria), dialectal Arabic → English, 13 dialects. The table shows
+chrF++ / BLEU on the Public Test split. Each system was fine-tuned for one run with the shipped configs, on one
+24 GB GPU.
+
+| system | not fine-tuned | fine-tuned |
+|---|---:|---:|
+| Gemma-3-27B-it (QLoRA) | 56.0 / 34.0 | **66.0 / 50.2** |
+| Gemma-3-12B-it (QLoRA) | 55.8 / 34.9 | 64.3 / 48.0 |
+| Qwen2.5-14B-Instruct (QLoRA) | 52.1 / 30.8 | 61.7 / 44.4 |
+| Mistral-Small-24B-2501 (QLoRA) | 43.5 / 24.4 | 61.4 / 44.8 |
+| Qwen3-14B (QLoRA) | 50.9 / 28.9 | 61.4 / 44.3 |
+| NLLB-200-distilled-1.3B (full) | 41.0 / 20.9 | 60.2 / 42.6 |
+| `tune-mt mbr` over the 7 fine-tuned systems | | 66.6 / 50.8 |
+| `tune-mt mbr` over the 7 systems + 16 samples of the two Gemma models | | **67.6** / 51.5 |
+| same 23 candidates, members chosen by `tune-mt mbr-select` on dev | | **67.6 / 51.8** |
+
+Per-dialect scores and the findings are in the [recipe README](recipes/alexandria/README.md#results).
+
+## Released checkpoints
+
+The 7 fine-tuned Alexandria systems are on the Hugging Face Hub, at [huggingface.co/wa3dbk](https://huggingface.co/wa3dbk). A repo
+written by tune-mt holds a `tune_mt.json`, so `--model` accepts its Hub id directly: tune-mt downloads it and
+applies the training settings (language pair, prompt, context, normalisation).
+
+```bash
+tune-mt infer --model wa3dbk/tune-mt-alexandria-gemma3-27b --input test.ar --output test.en \
+  --group-file test.groups        # conversation ids, so the model sees the previous turns
+```
+
+| repo | model |
+|---|---|
+| [`wa3dbk/tune-mt-alexandria-gemma3-27b`](https://huggingface.co/wa3dbk/tune-mt-alexandria-gemma3-27b) | Gemma-3-27B-it, QLoRA adapter |
+| [`wa3dbk/tune-mt-alexandria-gemma3-12b`](https://huggingface.co/wa3dbk/tune-mt-alexandria-gemma3-12b) | Gemma-3-12B-it, QLoRA adapter |
+| [`wa3dbk/tune-mt-alexandria-qwen2.5-14b`](https://huggingface.co/wa3dbk/tune-mt-alexandria-qwen2.5-14b) | Qwen2.5-14B-Instruct, QLoRA adapter |
+| [`wa3dbk/tune-mt-alexandria-mistral-24b`](https://huggingface.co/wa3dbk/tune-mt-alexandria-mistral-24b) | Mistral-Small-24B-Instruct-2501, QLoRA adapter |
+| [`wa3dbk/tune-mt-alexandria-qwen3-14b`](https://huggingface.co/wa3dbk/tune-mt-alexandria-qwen3-14b) | Qwen3-14B, QLoRA adapter |
+| [`wa3dbk/tune-mt-alexandria-nllb-1.3b-full`](https://huggingface.co/wa3dbk/tune-mt-alexandria-nllb-1.3b-full) | NLLB-200-distilled-1.3B, full fine-tuning |
+| [`wa3dbk/tune-mt-alexandria-nllb-1.3b-lora`](https://huggingface.co/wa3dbk/tune-mt-alexandria-nllb-1.3b-lora) | NLLB-200-distilled-1.3B, LoRA adapter |
+
+Released for non-commercial research use only: Alexandria is CC BY-NC 4.0, and each model also inherits the
+terms of its base model (the Gemma Terms of Use for Gemma 3).
+
 ## Documentation
 
 | | |
 |---|---|
 | [docs/train.md](docs/train.md) | `tune-mt train`: data format, every option, checkpoints and resuming |
 | [docs/infer.md](docs/infer.md) | `tune-mt infer`: inputs, context, decoding, exit codes |
-| [docs/helpers.md](docs/helpers.md) | `average`, `score`, `mbr` |
+| [docs/helpers.md](docs/helpers.md) | `average`, `score`, `mbr`, `mbr-select` |
 | [docs/normalization.md](docs/normalization.md) | the normalisation pipeline: inspect, change, extend, disable |
 | [docs/models.md](docs/models.md) | supported models, profiles, adding a model family, GPU memory |
 | [docs/library.md](docs/library.md) | the Python API |
 | [docs/recipes.md](docs/recipes.md) | shipped recipes, YAML configs, practical advice |
 | [examples/](examples/) | runnable scripts: fine-tuning, inference, resuming, normalisation, scoring, MBR, averaging |
+| [recipes/alexandria/](recipes/alexandria/) | a full experiment on a public dataset (dialectal Arabic → English): 5 LLMs and NLLB, MBR, per-dialect scores |
 
 ## Tests
 
@@ -135,6 +182,21 @@ pip install -e ".[test]" && pytest                # CPU tests (no GPU, no downlo
 PY=python tests/gpu_smoke.sh runs/smoke           # end-to-end GPU test on the toy data (LLM + NLLB)
 ```
 
+## Citation
+
+```bibtex
+@misc{benkheder2026tunemt,
+  title        = {tune-mt: Fine-Tuning, Decoding and Combining {LLM} and {NLLB} Translation Models from One
+                  Command Line},
+  author       = {Ben Kheder, Waad},
+  year         = {2026},
+  howpublished = {\url{https://github.com/wa3dbk/tune-mt}}
+}
+```
+
+The paper describing the tool, with the Alexandria experiment as a tutorial: [paper/tune-mt.pdf](paper/tune-mt.pdf).
+
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Waad Ben Kheder. The released checkpoints have their own licences
+(see above).

@@ -1,4 +1,4 @@
-"""tune-mt command line: train, infer, average, score, mbr.
+"""tune-mt command line: train, infer, average, score, mbr, mbr-select.
 
 Every option of `train` / `infer` can also be given in a YAML file (--config); command-line flags win.
 Exit codes: 0 ok, 1 runtime error, 2 bad options, 3 output exists, 4 model/option incompatibility,
@@ -427,6 +427,96 @@ def cmd_mbr(args):
     return 0
 
 
+def _mbr_select_parser(sub):
+    p = sub.add_parser("mbr-select", help="choose the systems to combine by MBR: greedy forward selection on a dev "
+                                          "set (Caruana et al., 2004), with the whole curve",
+                       formatter_class=argparse.RawDescriptionHelpFormatter, epilog="""\
+Each system is given on the dev set (--hyp NAME=FILE) and, to apply the selection, on the test set
+(--test-hyp NAME=FILE, same names). The ensemble starts from the --init best systems; each step adds the system
+whose addition gives the best dev score of the MBR output. Every step is printed: this is the selection curve.
+  tune-mt mbr-select --hyp a=dev.a --hyp b=dev.b --hyp c=dev.c --ref dev.en \\
+    --test-hyp a=test.a --test-hyp b=test.b --test-hyp c=test.c --test-ref test.en --out test.mbr-sel.en""")
+    p.add_argument("--hyp", action="append", default=[], metavar="NAME=FILE", help="a system on the dev set")
+    p.add_argument("--hyp-list", metavar="FILE",
+                   help="TSV, one system per line: name, dev file and (optional) test file")
+    p.add_argument("--ref", action="append", default=[], required=True, help="dev reference (repeatable)")
+    p.add_argument("--test-hyp", action="append", default=[], metavar="NAME=FILE",
+                   help="the same system on the test set")
+    p.add_argument("--test-ref", action="append", default=[], help="test reference: score every step on test")
+    p.add_argument("--out", help="MBR output of the selected ensemble on the test set")
+    p.add_argument("--utility", choices=["bleu", "chrf", "chrf++"], default="bleu", help="MBR utility")
+    p.add_argument("--metric", choices=["bleu", "chrf", "chrf++"], default="chrf++",
+                   help="corpus metric maximised on dev")
+    p.add_argument("--max-size", type=int, default=20, help="ensemble size where the curve stops")
+    p.add_argument("--init", type=int, default=1, help="start from the N best single systems")
+    p.add_argument("--no-replacement", action="store_true", help="add each system at most once")
+    p.add_argument("--size", type=int, help="use the ensemble of this size instead of the best one on dev")
+    p.add_argument("--report", metavar="FILE", help="JSON: the curve, the single-system scores, the selection")
+    p.add_argument("--curve", metavar="FILE", help="TSV of the curve (step, size, added, dev, test)")
+    p.set_defaults(func=cmd_mbr_select)
+
+
+def cmd_mbr_select(args):
+    from .data import read_lines
+    from .mbr import forward_selection
+    dev, test = {}, {}
+    for spec in args.hyp:
+        n, f = _named(spec)
+        dev[n] = f
+    for spec in args.test_hyp:
+        n, f = _named(spec)
+        test[n] = f
+    if args.hyp_list:
+        for line in read_lines(args.hyp_list):
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.rstrip("\n").split("\t")
+            if len(cols) < 2:
+                raise ConfigError(f"{args.hyp_list}: expected name<TAB>dev file[<TAB>test file]: {line!r}")
+            dev[cols[0]] = cols[1]
+            if len(cols) > 2 and cols[2]:
+                test[cols[0]] = cols[2]
+    names = list(dev)
+    if test and set(test) != set(names):
+        raise ConfigError(f"test systems {sorted(set(test) ^ set(names))} have no dev (or test) counterpart")
+    if args.out and not test:
+        raise ConfigError("--out needs the systems on the test set (--test-hyp or a third --hyp-list column)")
+    if args.test_ref and not test:
+        raise ConfigError("--test-ref needs --test-hyp")
+    log.info("%d systems; utility %s, metric %s", len(names), args.utility, args.metric)
+    res = forward_selection(
+        [read_lines(dev[n]) for n in names], [read_lines(r) for r in args.ref], args.utility, args.metric,
+        args.max_size, args.init, not args.no_replacement, names,
+        [read_lines(test[n]) for n in names] if test else None,
+        [read_lines(r) for r in args.test_ref] or None, args.size,
+        progress=lambda split, a, b: log.info("%s utility matrix: %d/%d systems", split, a, b))
+    has_test = "test" in res["steps"][0]
+    w = max(len(n) for n in names)
+    print("single systems (dev):  " + "  ".join(f"{n} {v:.2f}" for n, v in
+                                              sorted(res["single"].items(), key=lambda x: -x[1])))
+    print(f"{'step':>4} {'size':>4}  {'added':<{w}}  {'dev':>6}" + (f"  {'test':>6}" if has_test else "")
+          + "  members")
+    for st in res["steps"]:
+        mark = "*" if st["step"] == res["selected"] else " "
+        mem = " ".join(f"{n}x{c}" if c > 1 else n for n, c in st["members"].items())
+        print(f"{st['step']:>4} {st['size']:>4}{mark} {st['added']:<{w}}  {st['dev']:6.2f}"
+              + (f"  {st['test']:6.2f}" if has_test else "") + f"  {mem}")
+    print(f"selected: step {res['selected']} ({args.metric} on dev), members {json.dumps(res['members'])}")
+    if args.curve:
+        with open(args.curve, "w") as f:
+            f.write("step\tsize\tadded\tdev" + ("\ttest" if has_test else "") + "\tmembers\n")
+            for st in res["steps"]:
+                f.write(f"{st['step']}\t{st['size']}\t{st['added']}\t{st['dev']}"
+                        + (f"\t{st['test']}" if has_test else "") + f"\t{json.dumps(st['members'])}\n")
+    out = res.pop("test_output")
+    if args.out:
+        Path(args.out).write_text("".join(l + "\n" for l in out), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.report:
+        Path(args.report).write_text(json.dumps(res, indent=1))
+    return 0
+
+
 # ----------------------------------------------------------------------------- main
 def build_parser():
     p = argparse.ArgumentParser(prog="tune-mt", description=__doc__,
@@ -440,6 +530,7 @@ def build_parser():
     _average_parser(sub)
     _score_parser(sub)
     _mbr_parser(sub)
+    _mbr_select_parser(sub)
     return p
 
 

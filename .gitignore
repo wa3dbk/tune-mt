@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+runs/
+examples/out/
+*.partial
+unsloth_compiled_cache/
+data/
+# paper: only the compiled PDF is published; the LaTeX sources stay local
+paper/*
+!paper/tune-mt.pdf
+paper_tune.zip

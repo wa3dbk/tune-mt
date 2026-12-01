@@ -73,3 +73,56 @@ def test_average_full_and_lora(tmp_path, dtype):
     (dirs[1] / "tune_mt.json").write_text(json.dumps({"run_id": "other"}))
     with pytest.raises(ConfigError, match="different runs"):
         average_checkpoints(dirs, tmp_path / "x")
+
+
+def _toy_systems():
+    ref = ["the cat sat on the mat", "a dog barks loudly", "we went home late", "it is raining today",
+           "she reads a long book", "they play football"]
+    good = list(ref[:3]) + ["it rains today", "she is reading a long book", "they play soccer"]
+    mid = ["the cat sat on a mat", "a dog barks", "we go home late"] + list(ref[3:])
+    bad = ["cat mat", "dog", "home", "rain", "book", "ball"]
+    noisy = ["the cat is on the mat", "the dog barked loudly", "we went home", "it was raining",
+             "she read a book", "they played football"]
+    return [good, mid, bad, noisy], [ref], ["good", "mid", "bad", "noisy"]
+
+
+def test_forward_selection_curve():
+    systems, refs, names = _toy_systems()
+    res = mbr.forward_selection(systems, refs, utility="chrf++", metric="chrf++", max_size=6, names=names,
+                                test=systems, test_refs=refs)
+    steps = res["steps"]
+    assert [s["size"] for s in steps] == list(range(1, 7))
+    best_single = max(res["single"], key=res["single"].get)
+    assert steps[0]["members"] == {best_single: 1}
+    assert steps[0]["dev"] == res["single"][best_single]
+    assert res["selected"] == 1 + max(range(len(steps)), key=lambda i: (steps[i]["dev"], -i))
+    assert "bad" not in res["members"]
+    # the selected ensemble applied to "test" equals weighted MBR over its members
+    if len(res["members"]) >= 3:
+        mem = list(res["members"])
+        out, _ = mbr.select([systems[names.index(m)] for m in mem], utility="chrf++",
+                            weights=[res["members"][m] for m in mem])
+        assert out == res["test_output"]
+    # no replacement: each system at most once, curve stops at the number of systems
+    nr = mbr.forward_selection(systems, refs, utility="chrf++", max_size=10, replacement=False, names=names)
+    assert len(nr["steps"]) == 4 and all(c == 1 for c in nr["steps"][-1]["members"].values())
+    with pytest.raises(ConfigError):
+        mbr.forward_selection(systems, refs, names=names, size=50)
+
+
+def test_mbr_select_cli(tmp_path):
+    from tune_mt.cli import main
+    systems, refs, names = _toy_systems()
+    for n, s in zip(names, systems):
+        (tmp_path / f"{n}.txt").write_text("\n".join(s) + "\n")
+    (tmp_path / "ref.txt").write_text("\n".join(refs[0]) + "\n")
+    args = ["mbr-select", "--ref", str(tmp_path / "ref.txt"), "--test-ref", str(tmp_path / "ref.txt"),
+            "--utility", "chrf++", "--max-size", "5", "--out", str(tmp_path / "out.txt"),
+            "--report", str(tmp_path / "rep.json"), "--curve", str(tmp_path / "curve.tsv")]
+    for n in names:
+        args += ["--hyp", f"{n}={tmp_path / (n + '.txt')}", "--test-hyp", f"{n}={tmp_path / (n + '.txt')}"]
+    assert main(args) == 0
+    rep = json.loads((tmp_path / "rep.json").read_text())
+    assert len(rep["steps"]) == 5 and "test" in rep["steps"][0]
+    assert len((tmp_path / "out.txt").read_text().splitlines()) == 6
+    assert (tmp_path / "curve.tsv").read_text().splitlines()[0].startswith("step\tsize\tadded\tdev\ttest")

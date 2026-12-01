@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Fine-tune and run LLMs (LoRA/QLoRA) and NLLB (full or LoRA) for machine translation"
 readme = "README.md"
 license = {text = "MIT"}
+authors = [{name = "Waad Ben Kheder"}]
 requires-python = ">=3.10"
 # Versions are pinned to the environment the tool was developed and tested with.
 dependencies = [

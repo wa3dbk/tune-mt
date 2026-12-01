@@ -9,7 +9,10 @@ tune-mt infer --model MODEL_OR_CHECKPOINT --input FILE --output FILE --src-lang 
 - a LoRA adapter directory (LLM or NLLB; the base model is read from `adapter_config.json`);
 - a merged model;
 - an NLLB checkpoint;
-- an averaged checkpoint.
+- an averaged checkpoint;
+- a tune-mt checkpoint published on the Hugging Face Hub, by its id (e.g.
+  `wa3dbk/tune-mt-alexandria-gemma3-27b`). A Hub repo that holds a `tune_mt.json` is downloaded once to the
+  Hub cache and then used like a local checkpoint, training settings included.
 
 For a checkpoint written by `tune-mt train`, these default to the values in its `tune_mt.json`:
 - language pair;
